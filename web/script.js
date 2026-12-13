@@ -1,11 +1,34 @@
-const lancamentos = [
-  { data: "10/11/2026", categoria: "Consultas", tipo: "RECEITA", valor: 4500.0 },
-  { data: "12/11/2026", categoria: "Insumos", tipo: "DESPESA", valor: 1200.5 },
-  { data: "15/11/2026", categoria: "Simples Nacional", tipo: "IMPOSTO", valor: 450.0 }
+const negocios = [
+  {
+    id: "clinica-vida",
+    nome: "Clínica Vida & Saúde",
+    periodo: "Nov/2026",
+    lancamentos: [
+      { data: "10/11/2026", categoria: "Consultas", tipo: "RECEITA", valor: 4500.0 },
+      { data: "12/11/2026", categoria: "Insumos", tipo: "DESPESA", valor: 1200.5 },
+      { data: "15/11/2026", categoria: "Simples Nacional", tipo: "IMPOSTO", valor: 450.0 }
+    ]
+  },
+  {
+    id: "lab-jm",
+    nome: "Laboratório JM Protética",
+    periodo: "Nov/2026",
+    lancamentos: [
+      { data: "05/11/2026", categoria: "Próteses Fixas", tipo: "RECEITA", valor: 6800.0 },
+      { data: "09/11/2026", categoria: "Resinas & Cerâmica", tipo: "DESPESA", valor: 1850.0 },
+      { data: "14/11/2026", categoria: "Entregas & Logística", tipo: "DESPESA", valor: 420.0 },
+      { data: "20/11/2026", categoria: "ISS / Tributos", tipo: "IMPOSTO", valor: 540.0 }
+    ]
+  }
 ];
 
+let negocioAtivoId = negocios[0].id;
 let filtroAtual = "TODOS";
 let ultimoModoFallback = false;
+
+function getNegocioAtivo() {
+  return negocios.find((n) => n.id === negocioAtivoId) || negocios[0];
+}
 
 function formatarMoeda(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -34,6 +57,20 @@ function calcularTotais(lista) {
   };
 }
 
+function renderSeletorNegocios() {
+  const select = document.getElementById("seletor-negocio");
+  select.innerHTML = negocios
+    .map(
+      (n) =>
+        `<option value="${n.id}" ${n.id === negocioAtivoId ? "selected" : ""}>${n.nome} (${n.periodo})</option>`
+    )
+    .join("");
+
+  const ativo = getNegocioAtivo();
+  document.getElementById("pill-negocio").textContent = ativo.nome;
+  document.getElementById("pill-periodo").textContent = ativo.periodo;
+}
+
 function atualizarCards(totais) {
   document.getElementById("kpi-receitas").textContent = formatarMoeda(totais.receitas);
   document.getElementById("kpi-despesas").textContent = formatarMoeda(totais.despesas);
@@ -41,33 +78,34 @@ function atualizarCards(totais) {
   document.getElementById("kpi-lucro").textContent = formatarMoeda(totais.lucroLiquido);
 }
 
-function atualizarJsonPreview(totais, modoFallback) {
+function atualizarJsonPreview(negocio, totais, modoFallback) {
   const previewEl = document.getElementById("json-preview");
   if (!previewEl) return;
 
   const payload = {
-    negocio_nome: "Clínica Vida & Saúde",
-    periodo: "2026-11",
+    negocio_nome: negocio.nome,
+    periodo: negocio.periodo,
     modo_resumo: modoFallback ? "FALLBACK_DETERMINISTICO" : "RESUMO_VALIDADO",
     total_receitas: totais.receitas,
     total_despesas: totais.despesas,
     total_impostos: totais.impostos,
     lucro_liquido: totais.lucroLiquido,
-    total_lancamentos: lancamentos.length
+    total_lancamentos: negocio.lancamentos.length
   };
 
   previewEl.textContent = JSON.stringify(payload, null, 2);
 }
 
 function renderTabela() {
+  const negocio = getNegocioAtivo();
   const tbody = document.getElementById("tabela-lancamentos");
   const filtrados =
     filtroAtual === "TODOS"
-      ? lancamentos
-      : lancamentos.filter((item) => item.tipo === filtroAtual);
+      ? negocio.lancamentos
+      : negocio.lancamentos.filter((item) => item.tipo === filtroAtual);
 
   document.getElementById("contador-linhas").textContent =
-    `${filtrados.length} de ${lancamentos.length} registro(s) exibido(s)`;
+    `${filtrados.length} de ${negocio.lancamentos.length} registro(s) em ${negocio.nome}`;
 
   if (filtrados.length === 0) {
     tbody.innerHTML = `
@@ -94,11 +132,30 @@ function renderTabela() {
     .join("");
 }
 
+function montarTextoRelatorio(negocio, totais, modoFallback) {
+  if (modoFallback) {
+    return (
+      "A resposta da IA apresentou divergência numérica em relação aos indicadores calculados e foi bloqueada antes de ir para a tela. " +
+      `Exibindo resumo oficial consolidado de ${negocio.nome} (${negocio.periodo}): ` +
+      `receitas de ${formatarMoeda(totais.receitas)}, despesas de ${formatarMoeda(totais.despesas)}, ` +
+      `impostos de ${formatarMoeda(totais.impostos)} e resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`
+    );
+  }
+
+  return (
+    `No período ${negocio.periodo}, ${negocio.nome} somou ${formatarMoeda(totais.receitas)} em receitas, ` +
+    `${formatarMoeda(totais.despesas)} em despesas e ${formatarMoeda(totais.impostos)} em impostos, ` +
+    `fechando com resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`
+  );
+}
+
 function processar(simularDivergenciaIA) {
   ultimoModoFallback = simularDivergenciaIA;
-  const totais = calcularTotais(lancamentos);
+  const negocio = getNegocioAtivo();
+  const totais = calcularTotais(negocio.lancamentos);
+
   atualizarCards(totais);
-  atualizarJsonPreview(totais, simularDivergenciaIA);
+  atualizarJsonPreview(negocio, totais, simularDivergenciaIA);
 
   const box = document.getElementById("box-resumo");
   const badge = document.getElementById("origem-badge");
@@ -110,21 +167,94 @@ function processar(simularDivergenciaIA) {
     badge.textContent = "FALLBACK_DETERMINISTICO";
     badge.className = "badge fallback";
     meta.textContent = "Divergência detectada • Resposta da IA bloqueada • Fallback ativo";
-    resumoEl.textContent =
-      "A resposta da IA apresentou divergência numérica em relação aos indicadores calculados e foi bloqueada antes de ir para a tela. " +
-      `Exibindo resumo oficial consolidado: receitas de ${formatarMoeda(totais.receitas)}, ` +
-      `despesas de ${formatarMoeda(totais.despesas)}, impostos de ${formatarMoeda(totais.impostos)} ` +
-      `e resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`;
   } else {
     box.classList.remove("modo-fallback");
     badge.textContent = "RESUMO_VALIDADO";
     badge.className = "badge";
-    meta.textContent = "Cálculo determinístico conferido • Pronto para consumo";
-    resumoEl.textContent =
-      `No período analisado, a Clínica Vida & Saúde somou ${formatarMoeda(totais.receitas)} em receitas, ` +
-      `${formatarMoeda(totais.despesas)} em despesas e ${formatarMoeda(totais.impostos)} em impostos, ` +
-      `fechando com resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`;
+    meta.textContent = "Cálculo determinístico conferido • Relatório pronto";
   }
+
+  resumoEl.textContent = montarTextoRelatorio(negocio, totais, simularDivergenciaIA);
+}
+
+function parsearValorMonetario(bruto) {
+  if (!bruto) return NaN;
+  const limpo = String(bruto)
+    .replace(/R\$/gi, "")
+    .replace(/\s+/g, "")
+    .trim();
+
+  // Suporta formato BR ("1.200,50" ou "1200,50") e formato US ("1200.50")
+  if (limpo.includes(",") && limpo.includes(".")) {
+    return parseFloat(limpo.replace(/\./g, "").replace(",", "."));
+  }
+  if (limpo.includes(",")) {
+    return parseFloat(limpo.replace(",", "."));
+  }
+  return parseFloat(limpo);
+}
+
+function importarCsvTexto(texto) {
+  const linhas = texto
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+
+  if (linhas.length < 2) {
+    return { adicionados: 0, ignorados: 0, erro: "CSV vazio ou sem linhas de dados." };
+  }
+
+  const separador = linhas[0].includes(";") ? ";" : ",";
+  const cabecalho = linhas[0].split(separador).map((c) => c.trim().toLowerCase());
+
+  const idxData = cabecalho.indexOf("data");
+  const idxCategoria = cabecalho.indexOf("categoria");
+  const idxTipo = cabecalho.indexOf("tipo");
+  const idxValor = cabecalho.indexOf("valor");
+
+  if (idxData === -1 || idxCategoria === -1 || idxTipo === -1 || idxValor === -1) {
+    return {
+      adicionados: 0,
+      ignorados: 0,
+      erro: "Cabeçalho inválido. Use: data,categoria,tipo,valor"
+    };
+  }
+
+  const tiposValidos = new Set(["RECEITA", "DESPESA", "IMPOSTO"]);
+  const novosLancamentos = [];
+  let ignorados = 0;
+
+  for (let i = 1; i < linhas.length; i++) {
+    const colunas = linhas[i].split(separador).map((c) => c.trim());
+    const data = colunas[idxData] || "";
+    const categoria = colunas[idxCategoria] || "";
+    const tipo = (colunas[idxTipo] || "").toUpperCase();
+    const valor = parsearValorMonetario(colunas[idxValor]);
+
+    if (!data || !categoria || !tiposValidos.has(tipo) || Number.isNaN(valor) || valor <= 0) {
+      ignorados++;
+      continue;
+    }
+
+    novosLancamentos.push({ data, categoria, tipo, valor });
+  }
+
+  if (novosLancamentos.length > 0) {
+    const negocio = getNegocioAtivo();
+    negocio.lancamentos.push(...novosLancamentos);
+  }
+
+  return { adicionados: novosLancamentos.length, ignorados, erro: null };
+}
+
+function baixarArquivo(nomeArquivo, conteudo, mimeType = "text/plain;charset=utf-8") {
+  const blob = new Blob([conteudo], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = nomeArquivo;
+  link.click();
+  URL.revokeObjectURL(url);
 }
 
 function trocarAba(nomeAba) {
@@ -137,12 +267,101 @@ function trocarAba(nomeAba) {
   });
 }
 
+// Eventos
 document.querySelectorAll(".tab-btn").forEach((btn) => {
   btn.addEventListener("click", () => trocarAba(btn.dataset.aba));
 });
 
 document.getElementById("ir-para-simulador").addEventListener("click", () => {
   trocarAba("dashboard");
+});
+
+document.getElementById("seletor-negocio").addEventListener("change", (e) => {
+  negocioAtivoId = e.target.value;
+  renderSeletorNegocios();
+  renderTabela();
+  processar(ultimoModoFallback);
+});
+
+document.getElementById("form-novo-negocio").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const nome = document.getElementById("novo-negocio-nome").value.trim();
+  const periodo = document.getElementById("novo-negocio-periodo").value.trim();
+  if (!nome || !periodo) return;
+
+  const id = `${nome.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
+  negocios.push({ id, nome, periodo, lancamentos: [] });
+  negocioAtivoId = id;
+
+  renderSeletorNegocios();
+  renderTabela();
+  processar(ultimoModoFallback);
+  event.target.reset();
+  document.getElementById("status-csv").textContent =
+    `Negócio "${nome}" criado. Adicione lançamentos ou importe um .csv para gerar o relatório.`;
+});
+
+document.getElementById("input-csv").addEventListener("change", (event) => {
+  const file = event.target.files && event.target.files[0];
+  const statusEl = document.getElementById("status-csv");
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const resultado = importarCsvTexto(String(e.target.result || ""));
+    if (resultado.erro) {
+      statusEl.textContent = resultado.erro;
+      return;
+    }
+
+    renderTabela();
+    processar(ultimoModoFallback);
+    statusEl.textContent =
+      `Importado "${file.name}": ${resultado.adicionados} lançamento(s) adicionado(s)` +
+      (resultado.ignorados > 0 ? `, ${resultado.ignorados} linha(s) inválida(s) ignorada(s).` : ".");
+    event.target.value = "";
+  };
+  reader.readAsText(file, "UTF-8");
+});
+
+document.getElementById("btn-csv-exemplo").addEventListener("click", () => {
+  const exemploCsv = [
+    "data,categoria,tipo,valor",
+    "03/12/2026,Serviços Mensais,RECEITA,5200.00",
+    "07/12/2026,Energia & Internet,DESPESA,640.00",
+    "11/12/2026,Simples Nacional,IMPOSTO,520.00"
+  ].join("\n");
+  baixarArquivo("modelo-lancamentos-datapulse.csv", exemploCsv, "text/csv;charset=utf-8");
+});
+
+document.getElementById("btn-baixar-relatorio").addEventListener("click", () => {
+  const negocio = getNegocioAtivo();
+  const totais = calcularTotais(negocio.lancamentos);
+  const textoResumo = montarTextoRelatorio(negocio, totais, ultimoModoFallback);
+
+  const linhasDetalhe = negocio.lancamentos
+    .map((l) => `- [${l.data}] ${l.tipo} | ${l.categoria}: ${formatarMoeda(l.valor)}`)
+    .join("\n");
+
+  const relatorio = [
+    `RELATÓRIO CONSOLIDADO — DATAPULSE`,
+    `Negócio: ${negocio.nome}`,
+    `Período: ${negocio.periodo}`,
+    `Modo: ${ultimoModoFallback ? "FALLBACK_DETERMINISTICO" : "RESUMO_VALIDADO"}`,
+    `----------------------------------------`,
+    `Receitas:          ${formatarMoeda(totais.receitas)}`,
+    `Despesas:          ${formatarMoeda(totais.despesas)}`,
+    `Impostos:          ${formatarMoeda(totais.impostos)}`,
+    `Resultado Líquido: ${formatarMoeda(totais.lucroLiquido)}`,
+    `----------------------------------------`,
+    `Resumo:`,
+    textoResumo,
+    `----------------------------------------`,
+    `Lançamentos (${negocio.lancamentos.length}):`,
+    linhasDetalhe || "(nenhum lançamento)"
+  ].join("\n");
+
+  baixarArquivo(`relatorio-${negocio.id}.txt`, relatorio);
 });
 
 document.getElementById("btn-padrao").addEventListener("click", () => processar(false));
@@ -168,11 +387,14 @@ document.getElementById("form-lancamento").addEventListener("submit", (event) =>
     return;
   }
 
-  lancamentos.push({ data, categoria, tipo, valor });
+  const negocio = getNegocioAtivo();
+  negocio.lancamentos.push({ data, categoria, tipo, valor });
   renderTabela();
   processar(ultimoModoFallback);
   event.target.reset();
 });
 
+// Inicialização
+renderSeletorNegocios();
 renderTabela();
 processar(false);

@@ -45,9 +45,9 @@
 
       <div class="context-pill">
         <span>Negócio:</span>
-        <strong>Clínica Vida &amp; Saúde</strong>
+        <strong id="pill-negocio">Clínica Vida &amp; Saúde</strong>
         <span>•</span>
-        <span>Nov/2026</span>
+        <span id="pill-periodo">Nov/2026</span>
       </div>
     </header>
 
@@ -111,7 +111,7 @@
           <div>
             <h1>Painel de Indicadores &amp; Resumo Seguro</h1>
             <p class="subtitulo">
-              Adicione lançamentos, filtre por categoria de movimentação e teste o comportamento padrão versus o modo de fallback determinístico.
+              Gerencie negócios, importe planilhas <code>.csv</code> para gerar relatórios na hora e teste o modo de fallback determinístico.
             </p>
           </div>
           <div class="acoes">
@@ -121,8 +121,44 @@
             <button type="button" id="btn-fallback" class="btn-secondary">
               Simular Divergência da IA (Fallback)
             </button>
+            <button type="button" id="btn-baixar-relatorio" class="btn-secondary">
+              Baixar Relatório (.txt)
+            </button>
           </div>
         </div>
+
+        <!-- SELETOR & CADASTRO DE NEGÓCIO + IMPORTAÇÃO DE CSV -->
+        <section class="barra-operacao" aria-label="Gestão de negócio e planilha">
+          <div class="operacao-bloco">
+            <label for="seletor-negocio" class="label-campo">Negócio ativo</label>
+            <select id="seletor-negocio"></select>
+          </div>
+
+          <form id="form-novo-negocio" class="operacao-bloco form-inline-compact">
+            <div>
+              <label for="novo-negocio-nome" class="label-campo">Novo negócio</label>
+              <input type="text" id="novo-negocio-nome" placeholder="Ex: Oficina Central" required />
+            </div>
+            <div>
+              <label for="novo-negocio-periodo" class="label-campo">Período</label>
+              <input type="text" id="novo-negocio-periodo" placeholder="Ex: Dez/2026" required />
+            </div>
+            <button type="submit" class="btn-secondary">+ Criar Negócio</button>
+          </form>
+
+          <div class="operacao-bloco import-csv-box">
+            <label for="input-csv" class="label-campo">Importar planilha (.csv)</label>
+            <div class="csv-acoes">
+              <input type="file" id="input-csv" accept=".csv,text/csv" />
+              <button type="button" id="btn-csv-exemplo" class="btn-secondary">
+                Baixar CSV Modelo
+              </button>
+            </div>
+            <small id="status-csv" class="helper-text">
+              Colunas esperadas: <code>data,categoria,tipo,valor</code> (RECEITA, DESPESA, IMPOSTO)
+            </small>
+          </div>
+        </section>
 
         <section class="grid-cards" aria-label="Indicadores financeiros">
           <article class="card kpi-receita">
