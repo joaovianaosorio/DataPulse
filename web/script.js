@@ -65,10 +65,7 @@ let ultimoModoFallback = false;
 
 function salvarEstado() {
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ negocios, negocioAtivoId })
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ negocios, negocioAtivoId }));
   } catch (_err) {
     // Ignora caso o navegador bloqueie storage
   }
@@ -80,6 +77,11 @@ function getNegocioAtivo() {
 
 function formatarMoeda(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarPercentual(parte, total) {
+  if (!total || total <= 0) return "0,0%";
+  return `${((parte / total) * 100).toFixed(1).replace(".", ",")}%`;
 }
 
 function calcularTotais(lista) {
@@ -124,6 +126,14 @@ function atualizarCards(totais) {
   document.getElementById("kpi-despesas").textContent = formatarMoeda(totais.despesas);
   document.getElementById("kpi-impostos").textContent = formatarMoeda(totais.impostos);
   document.getElementById("kpi-lucro").textContent = formatarMoeda(totais.lucroLiquido);
+
+  document.getElementById("kpi-receitas-sub").textContent = "Base de entradas do período";
+  document.getElementById("kpi-despesas-sub").textContent =
+    `${formatarPercentual(totais.despesas, totais.receitas)} sobre as receitas`;
+  document.getElementById("kpi-impostos-sub").textContent =
+    `${formatarPercentual(totais.impostos, totais.receitas)} sobre as receitas`;
+  document.getElementById("kpi-lucro-sub").textContent =
+    `Margem líquida: ${formatarPercentual(totais.lucroLiquido, totais.receitas)}`;
 }
 
 function atualizarJsonPreview(negocio, totais, modoFallback) {
@@ -158,7 +168,7 @@ function renderTabela() {
   if (filtrados.length === 0) {
     tbody.innerHTML = `
       <tr>
-        <td colspan="4" style="text-align:center; color:#94a3b8; padding:20px;">
+        <td colspan="4" style="text-align:center; color:#94a3b8; padding:24px;">
           Nenhum lançamento encontrado para o filtro selecionado.
         </td>
       </tr>
@@ -209,17 +219,20 @@ function processar(simularDivergenciaIA) {
   const badge = document.getElementById("origem-badge");
   const meta = document.getElementById("meta-validacao");
   const resumoEl = document.getElementById("texto-resumo");
+  const sidebarModo = document.getElementById("sidebar-modo-label");
 
   if (simularDivergenciaIA) {
     box.classList.add("modo-fallback");
     badge.textContent = "FALLBACK_DETERMINISTICO";
     badge.className = "badge fallback";
     meta.textContent = "Divergência detectada • Resposta da IA bloqueada • Fallback ativo";
+    if (sidebarModo) sidebarModo.textContent = "Fallback Determinístico";
   } else {
     box.classList.remove("modo-fallback");
     badge.textContent = "RESUMO_VALIDADO";
     badge.className = "badge";
     meta.textContent = "Cálculo determinístico conferido • Relatório pronto";
+    if (sidebarModo) sidebarModo.textContent = "Resumo Validado";
   }
 
   resumoEl.textContent = montarTextoRelatorio(negocio, totais, simularDivergenciaIA);
@@ -326,7 +339,7 @@ function baixarArquivo(nomeArquivo, conteudo, mimeType = "text/plain;charset=utf
 }
 
 function trocarAba(nomeAba) {
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
+  document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("ativo", btn.dataset.aba === nomeAba);
   });
 
@@ -336,7 +349,7 @@ function trocarAba(nomeAba) {
 }
 
 // Eventos
-document.querySelectorAll(".tab-btn").forEach((btn) => {
+document.querySelectorAll(".nav-item").forEach((btn) => {
   btn.addEventListener("click", () => trocarAba(btn.dataset.aba));
 });
 

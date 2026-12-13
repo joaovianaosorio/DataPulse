@@ -12,11 +12,12 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect width="28" height="28" rx="8" fill="url(#dpGrad)" />
+  <div class="workspace">
+    <!-- SIDEBAR FIXA NO DESKTOP -->
+    <aside class="sidebar" aria-label="Navegação e contexto do projeto">
+      <div class="sidebar-brand">
+        <svg width="34" height="34" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="url(#dpGradSide)" />
           <path
             d="M5.5 15H9.5L11.5 9.5L15 18.5L17.5 13H22.5"
             stroke="#F8FAFC"
@@ -25,7 +26,7 @@
             stroke-linejoin="round"
           />
           <defs>
-            <linearGradient id="dpGrad" x1="0" y1="0" x2="28" y2="28">
+            <linearGradient id="dpGradSide" x1="0" y1="0" x2="28" y2="28">
               <stop stop-color="#0EA5E9" />
               <stop offset="1" stop-color="#2563EB" />
             </linearGradient>
@@ -37,81 +38,111 @@
         </div>
       </div>
 
-      <nav class="nav-tabs" aria-label="Seções do DataPulse">
-        <button type="button" class="tab-btn" data-aba="intro">1. O que é &amp; Arquitetura</button>
-        <button type="button" class="tab-btn ativo" data-aba="dashboard">2. Dashboard &amp; Simulador</button>
-        <button type="button" class="tab-btn" data-aba="qualidade">3. Validação &amp; Testes</button>
-      </nav>
-
-      <div class="context-pill">
-        <span>Negócio:</span>
-        <strong id="pill-negocio">Clínica Vida &amp; Saúde</strong>
-        <span>•</span>
-        <span id="pill-periodo">Nov/2026</span>
+      <div class="sidebar-bloco">
+        <span class="sidebar-label">Navegação</span>
+        <nav class="nav-menu">
+          <button type="button" class="nav-item" data-aba="intro">
+            <span class="nav-num">01</span>
+            <span>Visão Geral &amp; Arquitetura</span>
+          </button>
+          <button type="button" class="nav-item ativo" data-aba="dashboard">
+            <span class="nav-num">02</span>
+            <span>Dashboard &amp; Simulador</span>
+          </button>
+          <button type="button" class="nav-item" data-aba="qualidade">
+            <span class="nav-num">03</span>
+            <span>Validação &amp; Testes</span>
+          </button>
+        </nav>
       </div>
-    </header>
 
-    <main class="container">
-      <!-- ABA 1: INTRODUÇÃO & ARQUITETURA -->
+      <div class="sidebar-bloco sidebar-contexto">
+        <span class="sidebar-label">Contexto Ativo</span>
+        <div class="contexto-card">
+          <strong id="pill-negocio">Clínica Vida &amp; Saúde</strong>
+          <span id="pill-periodo" class="contexto-periodo">Nov/2026</span>
+          <div class="contexto-status">
+            <span class="status-dot"></span>
+            <span id="sidebar-modo-label">Resumo Validado</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-bloco sidebar-camadas">
+        <span class="sidebar-label">Camadas do Sistema</span>
+        <ul class="camadas-lista">
+          <li><strong>database/</strong> MySQL &amp; índices</li>
+          <li><strong>src/</strong> Python &amp; validação</li>
+          <li><strong>php/</strong> Endpoint REST JSON</li>
+          <li><strong>tests/</strong> Cenários automatizados</li>
+          <li><strong>web/</strong> Painel interativo</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- ÁREA PRINCIPAL AMPLA -->
+    <main class="main-area">
+      <!-- ABA 1: VISÃO GERAL & ARQUITETURA -->
       <section id="aba-intro" class="view-section">
-        <div class="hero">
-          <div>
+        <header class="section-banner">
+          <div class="banner-texto">
+            <span class="eyebrow">Introdução ao Projeto</span>
             <h1>O que é o DataPulse?</h1>
             <p class="subtitulo">
-              Solução criada para transformar planilhas financeiras de pequenos negócios em indicadores claros, auditáveis e seguros — combinando cálculo determinístico, persistência estruturada e IA com proteção contra divergência numérica.
+              Plataforma desenvolvida para consolidar lançamentos financeiros de pequenos negócios em indicadores auditáveis, relatórios claros e respostas protegidas contra divergência numérica de modelos de IA.
             </p>
           </div>
-          <button type="button" class="btn-primary" id="ir-para-simulador">
-            Testar Simulador Agora →
+          <button type="button" class="btn-primary btn-lg" id="ir-para-simulador">
+            Abrir Dashboard &amp; Simulador →
           </button>
-        </div>
+        </header>
 
-        <div class="grid-2">
-          <article class="info-card">
-            <h3>Problema real resolvido</h3>
+        <div class="grid-2-amplo">
+          <article class="panel-box">
+            <span class="panel-tag">Contexto &amp; Dor</span>
+            <h2>Por que o DataPulse existe?</h2>
             <p>
-              Pequenos negócios costumam controlar entradas, despesas e impostos em planilhas dispersas. Quando se usa IA apenas para "ler" números e escrever um resumo, existe o risco de o modelo errar ou arredondar valores fora da realidade.
+              Pequenos negócios costumam registrar entradas, despesas e impostos em planilhas soltas ou com padrões diferentes. Quando se pede para uma IA resumir esses números sem checagem determinística, há risco de erro de conta, arredondamento indevido ou leitura fora do contexto real.
             </p>
           </article>
 
-          <article class="info-card">
-            <h3>Estratégia de Resumo Seguro</h3>
+          <article class="panel-box">
+            <span class="panel-tag">Confiabilidade</span>
+            <h2>Como funciona o Resumo Seguro?</h2>
             <p>
-              As métricas oficiais são calculadas primeiro de forma determinística. Se a resposta da IA apresentar divergência numérica, o sistema bloqueia o texto incorreto e ativa automaticamente o <strong>fallback determinístico</strong>.
+              Primeiro, o sistema calcula receitas, despesas, impostos e resultado líquido de forma determinística. Em seguida, valida o resumo gerado: se houver divergência numérica, o texto incorreto é bloqueado e o <strong>fallback determinístico</strong> assume automaticamente.
             </p>
           </article>
         </div>
 
-        <div class="grid-2">
-          <article class="info-card">
-            <h3>Organização modular do repositório</h3>
-            <ul>
-              <li><strong>database/schema.sql:</strong> modelagem relacional e índices para consultas rápidas.</li>
-              <li><strong>src/:</strong> modelos, repositório, serviço de IA/validação e orquestração em Python.</li>
-              <li><strong>php/resumo_api.php:</strong> endpoint REST/JSON para integração externa de indicadores.</li>
-              <li><strong>tests/test_scenarios.py:</strong> validação de colunas, erros e acionamento de fallback.</li>
-              <li><strong>web/:</strong> painel interativo para visualização, simulação e inspeção de dados.</li>
-            </ul>
-          </article>
-
-          <article class="info-card">
-            <h3>Diferenciais de engenharia no projeto</h3>
-            <ul>
-              <li>Foco em confiabilidade, tratamento de erro e previsibilidade dos números.</li>
-              <li>Separação clara de responsabilidades entre dados, regra de negócio e integração.</li>
-              <li>Facilidade para diagnosticar falhas e manter o resumo útil mesmo com instabilidade externa.</li>
-            </ul>
-          </article>
-        </div>
+        <section class="panel-box panel-espacado">
+          <span class="panel-tag">Arquitetura em Camadas</span>
+          <h2>Como os módulos se conectam</h2>
+          <div class="grid-3-arquitetura">
+            <div class="arq-item">
+              <h3>1. Persistência (`database/`)</h3>
+              <p>Estrutura relacional para negócios, períodos e lançamentos, com índices para consultas por negócio e data.</p>
+            </div>
+            <div class="arq-item">
+              <h3>2. Núcleo &amp; IA (`src/`)</h3>
+              <p>Modelos, repositório, cálculo determinístico e camada de validação com fallback em caso de divergência.</p>
+            </div>
+            <div class="arq-item">
+              <h3>3. Integração &amp; Web (`php/` &amp; `web/`)</h3>
+              <p>Endpoint REST em PHP para troca de JSON e painel web completo com gestão de negócios, CSV e exportação.</p>
+            </div>
+          </div>
+        </section>
       </section>
 
       <!-- ABA 2: DASHBOARD & SIMULADOR -->
       <section id="aba-dashboard" class="view-section ativa">
-        <div class="hero">
-          <div>
+        <header class="section-banner">
+          <div class="banner-texto">
+            <span class="eyebrow">Operação &amp; Simulação</span>
             <h1>Painel de Indicadores &amp; Resumo Seguro</h1>
             <p class="subtitulo">
-              Gerencie negócios, importe planilhas <code>.csv</code> para gerar relatórios na hora e teste o modo de fallback determinístico.
+              Selecione ou crie um negócio, importe planilhas <code>.csv</code>, adicione lançamentos e simule cenários de validação e fallback.
             </p>
           </div>
           <div class="acoes">
@@ -128,22 +159,22 @@
               Resetar Exemplos
             </button>
           </div>
-        </div>
+        </header>
 
-        <!-- SELETOR & CADASTRO DE NEGÓCIO + IMPORTAÇÃO DE CSV -->
-        <section class="barra-operacao" aria-label="Gestão de negócio e planilha">
+        <!-- BARRA AMPLA DE NEGÓCIOS & CSV -->
+        <section class="panel-box barra-operacao" aria-label="Gestão de negócio e planilha">
           <div class="operacao-bloco">
             <label for="seletor-negocio" class="label-campo">Negócio ativo</label>
             <select id="seletor-negocio"></select>
-            <small class="helper-text">Alterações ficam salvas automaticamente no navegador.</small>
+            <small class="helper-text">Estado persistido automaticamente no navegador.</small>
           </div>
 
           <form id="form-novo-negocio" class="operacao-bloco form-inline-compact">
-            <div>
+            <div class="campo-grupo">
               <label for="novo-negocio-nome" class="label-campo">Novo negócio</label>
               <input type="text" id="novo-negocio-nome" placeholder="Ex: Oficina Central" required />
             </div>
-            <div>
+            <div class="campo-grupo">
               <label for="novo-negocio-periodo" class="label-campo">Período</label>
               <input type="text" id="novo-negocio-periodo" placeholder="Ex: Dez/2026" required />
             </div>
@@ -159,11 +190,12 @@
               </button>
             </div>
             <small id="status-csv" class="helper-text">
-              Colunas esperadas: <code>data,categoria,tipo,valor</code> (RECEITA, DESPESA, IMPOSTO)
+              Colunas: <code>data,categoria,tipo,valor</code> (RECEITA, DESPESA, IMPOSTO)
             </small>
           </div>
         </section>
 
+        <!-- CARDS DE KPI AMPLOS -->
         <section class="grid-cards" aria-label="Indicadores financeiros">
           <article class="card kpi-receita">
             <div class="card-head">
@@ -171,6 +203,7 @@
               <small>Entradas</small>
             </div>
             <strong id="kpi-receitas">R$ 0,00</strong>
+            <span class="card-sub" id="kpi-receitas-sub">100% das entradas do período</span>
           </article>
 
           <article class="card kpi-despesa">
@@ -179,6 +212,7 @@
               <small>Operacional</small>
             </div>
             <strong id="kpi-despesas">R$ 0,00</strong>
+            <span class="card-sub" id="kpi-despesas-sub">0% sobre a receita</span>
           </article>
 
           <article class="card kpi-imposto">
@@ -187,6 +221,7 @@
               <small>Tributos</small>
             </div>
             <strong id="kpi-impostos">R$ 0,00</strong>
+            <span class="card-sub" id="kpi-impostos-sub">0% sobre a receita</span>
           </article>
 
           <article class="card kpi-lucro">
@@ -195,10 +230,12 @@
               <small>Receita − Custos</small>
             </div>
             <strong id="kpi-lucro">R$ 0,00</strong>
+            <span class="card-sub" id="kpi-lucro-sub">Margem líquida: 0%</span>
           </article>
         </section>
 
-        <section class="box-resumo" id="box-resumo" aria-label="Resumo consolidado">
+        <!-- BLOCO DE RESUMO CONSOLIDADO / FALLBACK -->
+        <section class="panel-box box-resumo" id="box-resumo" aria-label="Resumo consolidado">
           <div class="resumo-topo">
             <span id="origem-badge" class="badge">RESUMO_VALIDADO</span>
             <span id="meta-validacao" class="meta-info">Métricas calculadas • Resumo conferido</span>
@@ -206,7 +243,8 @@
           <p id="texto-resumo"></p>
         </section>
 
-        <section class="painel-lancamentos">
+        <!-- SEÇÃO AMPLA DE LANÇAMENTOS -->
+        <section class="panel-box painel-lancamentos">
           <div class="painel-header">
             <div>
               <h2>Lançamentos Consolidados</h2>
@@ -253,45 +291,60 @@
           </div>
         </section>
 
-        <section class="info-card">
-          <h3>Payload JSON pronto para integração (ex.: <code>php/resumo_api.php</code>)</h3>
+        <!-- INSPETOR JSON -->
+        <section class="panel-box">
+          <span class="panel-tag">Contrato de Dados</span>
+          <h2>Payload JSON pronto para integração (<code>php/resumo_api.php</code>)</h2>
           <pre id="json-preview">{}</pre>
         </section>
       </section>
 
       <!-- ABA 3: VALIDAÇÃO & TESTES -->
       <section id="aba-qualidade" class="view-section">
-        <div class="hero">
-          <div>
+        <header class="section-banner">
+          <div class="banner-texto">
+            <span class="eyebrow">Qualidade &amp; Resiliência</span>
             <h1>Validação, Resiliência &amp; Cenários de Teste</h1>
             <p class="subtitulo">
-              Garantias aplicadas antes de consolidar os dados ou exibir um resumo para o usuário.
+              Camadas de proteção que garantem integridade dos dados, detecção de divergência numérica e respostas consistentes.
             </p>
           </div>
-        </div>
+        </header>
 
-        <div class="grid-2">
-          <article class="info-card">
-            <h3>Cenário 1 — Estrutura da planilha</h3>
-            <p>Verifica se as colunas obrigatórias existem e rejeita entradas incompletas antes de processar o lote.</p>
+        <div class="grid-2-amplo">
+          <article class="panel-box">
+            <span class="panel-tag">Entrada de Dados</span>
+            <h2>Cenário 1 — Estrutura da planilha &amp; lançamentos</h2>
+            <p>
+              Valida presença de colunas obrigatórias, tipos de movimentação aceitos (`RECEITA`, `DESPESA`, `IMPOSTO`), valores positivos e prevenção de duplicidades.
+            </p>
             <span class="cenario-status">COBERTO EM TESTS</span>
           </article>
 
-          <article class="info-card">
-            <h3>Cenário 2 — Divergência numérica da IA</h3>
-            <p>Compara os valores citados no resumo com os totais consolidados; se houver divergência, aciona o fallback determinístico.</p>
+          <article class="panel-box">
+            <span class="panel-tag">Segurança de IA</span>
+            <h2>Cenário 2 — Divergência numérica &amp; fallback</h2>
+            <p>
+              Compara os números mencionados no texto gerado pela IA com os totais consolidados. Se houver divergência, bloqueia o texto e retorna o resumo determinístico.
+            </p>
             <span class="cenario-status">COBERTO EM TESTS</span>
           </article>
 
-          <article class="info-card">
-            <h3>Cenário 3 — Consistência &amp; persistência</h3>
-            <p>Evita gravações parciais em caso de falha e mantém os indicadores alinhados ao que foi validado.</p>
+          <article class="panel-box">
+            <span class="panel-tag">Banco &amp; Estado</span>
+            <h2>Cenário 3 — Consistência transacional</h2>
+            <p>
+              Evita persistência parcial em caso de falha e mantém os indicadores sincronizados com os lançamentos válidos do negócio.
+            </p>
             <span class="cenario-status">ARQUITETURA DEFINIDA</span>
           </article>
 
-          <article class="info-card">
-            <h3>Cenário 4 — Contrato REST em PHP</h3>
-            <p>Valida método <code>POST</code>, corpo JSON válido e retorna cálculo líquido com status HTTP apropriado.</p>
+          <article class="panel-box">
+            <span class="panel-tag">API REST</span>
+            <h2>Cenário 4 — Contrato do endpoint em PHP</h2>
+            <p>
+              Exige método `POST`, valida payload JSON e devolve totais e resultado líquido com status HTTP e estrutura padronizados.
+            </p>
             <span class="cenario-status">ENDPOINT PRONTO</span>
           </article>
         </div>
