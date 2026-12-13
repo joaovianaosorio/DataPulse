@@ -207,6 +207,27 @@ function montarTextoRelatorio(negocio, totais, modoFallback) {
   );
 }
 
+function atualizarEstadoBotoesModo(simularDivergenciaIA) {
+  const btnPadrao = document.getElementById("btn-padrao");
+  const btnFallback = document.getElementById("btn-fallback");
+
+  if (!btnPadrao || !btnFallback) return;
+
+  if (simularDivergenciaIA) {
+    btnFallback.classList.remove("btn-secondary");
+    btnFallback.classList.add("btn-primary");
+
+    btnPadrao.classList.remove("btn-primary");
+    btnPadrao.classList.add("btn-secondary");
+  } else {
+    btnPadrao.classList.remove("btn-secondary");
+    btnPadrao.classList.add("btn-primary");
+
+    btnFallback.classList.remove("btn-primary");
+    btnFallback.classList.add("btn-secondary");
+  }
+}
+
 function processar(simularDivergenciaIA) {
   ultimoModoFallback = simularDivergenciaIA;
   const negocio = getNegocioAtivo();
@@ -214,6 +235,7 @@ function processar(simularDivergenciaIA) {
 
   atualizarCards(totais);
   atualizarJsonPreview(negocio, totais, simularDivergenciaIA);
+  atualizarEstadoBotoesModo(simularDivergenciaIA);
 
   const box = document.getElementById("box-resumo");
   const badge = document.getElementById("origem-badge");
@@ -447,7 +469,13 @@ document.getElementById("btn-resetar-exemplos").addEventListener("click", () => 
     "Dados de exemplo restaurados para o estado inicial.";
 });
 
-document.getElementById("btn-baixar-relatorio").addEventListener("click", () => {
+document.getElementById("btn-baixar-relatorio").addEventListener("click", (event) => {
+  const botao = event.currentTarget;
+  botao.classList.add("clique-ativo");
+  setTimeout(() => {
+    botao.classList.remove("clique-ativo");
+  }, 260);
+
   const negocio = getNegocioAtivo();
   const totais = calcularTotais(negocio.lancamentos);
   const textoResumo = montarTextoRelatorio(negocio, totais, ultimoModoFallback);

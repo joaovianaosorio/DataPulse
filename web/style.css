@@ -256,7 +256,7 @@ button {
   padding: 11px 18px;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 button:active {
@@ -268,34 +268,41 @@ button:active {
   font-size: 14px;
 }
 
-.btn-primary {
+button.btn-primary {
   background: var(--accent);
   color: #ffffff;
+  border-color: transparent;
 }
 
-.btn-primary:hover {
+button.btn-primary:hover {
   background: var(--accent-hover);
 }
 
-.btn-secondary {
+button.btn-secondary {
   background: var(--bg-elevated);
   color: var(--text-main);
   border-color: var(--border);
 }
 
-.btn-secondary:hover {
+button.btn-secondary:hover {
   border-color: #475569;
 }
 
-.btn-ghost {
+button.btn-ghost {
   background: transparent;
   color: var(--text-muted);
   border-color: var(--border);
 }
 
-.btn-ghost:hover {
+button.btn-ghost:hover {
   color: var(--text-main);
   border-color: #475569;
+}
+
+button.clique-ativo {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: transparent;
 }
 
 .btn-danger-sm {
