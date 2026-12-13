@@ -12,6 +12,8 @@
   --success-text: #34d399;
   --warning-bg: rgba(245, 158, 11, 0.16);
   --warning-text: #fbbf24;
+  --danger-bg: rgba(239, 68, 68, 0.14);
+  --danger-text: #f87171;
 }
 
 * {
@@ -146,7 +148,7 @@ h3 {
 
 .subtitulo {
   margin: 0;
-  max-width: 600px;
+  max-width: 580px;
   color: var(--text-muted);
   font-size: 14px;
   line-height: 1.55;
@@ -190,6 +192,29 @@ button:active {
 
 .btn-secondary:hover {
   border-color: #475569;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border);
+}
+
+.btn-ghost:hover {
+  color: var(--text-main);
+  border-color: #475569;
+}
+
+.btn-danger-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  background: var(--danger-bg);
+  color: var(--danger-text);
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.btn-danger-sm:hover {
+  background: rgba(239, 68, 68, 0.24);
 }
 
 .barra-operacao {
@@ -360,6 +385,13 @@ button:active {
 .painel-header small {
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.acoes-secundarias-tabela {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
 }
 
 .filtros {

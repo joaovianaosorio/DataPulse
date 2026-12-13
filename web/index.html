@@ -124,6 +124,9 @@
             <button type="button" id="btn-baixar-relatorio" class="btn-secondary">
               Baixar Relatório (.txt)
             </button>
+            <button type="button" id="btn-resetar-exemplos" class="btn-ghost">
+              Resetar Exemplos
+            </button>
           </div>
         </div>
 
@@ -132,6 +135,7 @@
           <div class="operacao-bloco">
             <label for="seletor-negocio" class="label-campo">Negócio ativo</label>
             <select id="seletor-negocio"></select>
+            <small class="helper-text">Alterações ficam salvas automaticamente no navegador.</small>
           </div>
 
           <form id="form-novo-negocio" class="operacao-bloco form-inline-compact">
@@ -209,11 +213,16 @@
               <small id="contador-linhas">0 registros carregados</small>
             </div>
 
-            <div class="filtros" role="group" aria-label="Filtrar por tipo">
-              <button type="button" class="filtro-btn ativo" data-filtro="TODOS">Todos</button>
-              <button type="button" class="filtro-btn" data-filtro="RECEITA">Receitas</button>
-              <button type="button" class="filtro-btn" data-filtro="DESPESA">Despesas</button>
-              <button type="button" class="filtro-btn" data-filtro="IMPOSTO">Impostos</button>
+            <div class="acoes-secundarias-tabela">
+              <div class="filtros" role="group" aria-label="Filtrar por tipo">
+                <button type="button" class="filtro-btn ativo" data-filtro="TODOS">Todos</button>
+                <button type="button" class="filtro-btn" data-filtro="RECEITA">Receitas</button>
+                <button type="button" class="filtro-btn" data-filtro="DESPESA">Despesas</button>
+                <button type="button" class="filtro-btn" data-filtro="IMPOSTO">Impostos</button>
+              </div>
+              <button type="button" id="btn-limpar-lancamentos" class="btn-danger-sm">
+                Limpar Lançamentos
+              </button>
             </div>
           </div>
 

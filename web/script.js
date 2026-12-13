@@ -1,4 +1,6 @@
-const negocios = [
+const STORAGE_KEY = "datapulse_estado_v1";
+
+const NEGOCIOS_INICIAIS = [
   {
     id: "clinica-vida",
     nome: "Clínica Vida & Saúde",
@@ -22,9 +24,55 @@ const negocios = [
   }
 ];
 
-let negocioAtivoId = negocios[0].id;
+function clonarNegociosIniciais() {
+  return JSON.parse(JSON.stringify(NEGOCIOS_INICIAIS));
+}
+
+function carregarEstadoSalvo() {
+  try {
+    const bruto = localStorage.getItem(STORAGE_KEY);
+    if (!bruto) {
+      return {
+        negocios: clonarNegociosIniciais(),
+        negocioAtivoId: NEGOCIOS_INICIAIS[0].id
+      };
+    }
+    const parsed = JSON.parse(bruto);
+    if (!Array.isArray(parsed.negocios) || parsed.negocios.length === 0) {
+      return {
+        negocios: clonarNegociosIniciais(),
+        negocioAtivoId: NEGOCIOS_INICIAIS[0].id
+      };
+    }
+    const existeAtivo = parsed.negocios.some((n) => n.id === parsed.negocioAtivoId);
+    return {
+      negocios: parsed.negocios,
+      negocioAtivoId: existeAtivo ? parsed.negocioAtivoId : parsed.negocios[0].id
+    };
+  } catch (_err) {
+    return {
+      negocios: clonarNegociosIniciais(),
+      negocioAtivoId: NEGOCIOS_INICIAIS[0].id
+    };
+  }
+}
+
+const estadoInicial = carregarEstadoSalvo();
+let negocios = estadoInicial.negocios;
+let negocioAtivoId = estadoInicial.negocioAtivoId;
 let filtroAtual = "TODOS";
 let ultimoModoFallback = false;
+
+function salvarEstado() {
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ negocios, negocioAtivoId })
+    );
+  } catch (_err) {
+    // Ignora caso o navegador bloqueie storage
+  }
+}
 
 function getNegocioAtivo() {
   return negocios.find((n) => n.id === negocioAtivoId) || negocios[0];
@@ -184,7 +232,6 @@ function parsearValorMonetario(bruto) {
     .replace(/\s+/g, "")
     .trim();
 
-  // Suporta formato BR ("1.200,50" ou "1200,50") e formato US ("1200.50")
   if (limpo.includes(",") && limpo.includes(".")) {
     return parseFloat(limpo.replace(/\./g, "").replace(",", "."));
   }
@@ -201,7 +248,12 @@ function importarCsvTexto(texto) {
     .filter((l) => l.length > 0);
 
   if (linhas.length < 2) {
-    return { adicionados: 0, ignorados: 0, erro: "CSV vazio ou sem linhas de dados." };
+    return {
+      adicionados: 0,
+      ignorados: 0,
+      duplicados: 0,
+      erro: "CSV vazio ou sem linhas de dados."
+    };
   }
 
   const separador = linhas[0].includes(";") ? ";" : ",";
@@ -216,13 +268,22 @@ function importarCsvTexto(texto) {
     return {
       adicionados: 0,
       ignorados: 0,
+      duplicados: 0,
       erro: "Cabeçalho inválido. Use: data,categoria,tipo,valor"
     };
   }
 
   const tiposValidos = new Set(["RECEITA", "DESPESA", "IMPOSTO"]);
+  const negocio = getNegocioAtivo();
+  const assinaturasExistentes = new Set(
+    negocio.lancamentos.map(
+      (item) => `${item.data}|${item.categoria.toLowerCase()}|${item.tipo}|${item.valor.toFixed(2)}`
+    )
+  );
+
   const novosLancamentos = [];
   let ignorados = 0;
+  let duplicados = 0;
 
   for (let i = 1; i < linhas.length; i++) {
     const colunas = linhas[i].split(separador).map((c) => c.trim());
@@ -236,15 +297,22 @@ function importarCsvTexto(texto) {
       continue;
     }
 
+    const assinatura = `${data}|${categoria.toLowerCase()}|${tipo}|${valor.toFixed(2)}`;
+    if (assinaturasExistentes.has(assinatura)) {
+      duplicados++;
+      continue;
+    }
+
+    assinaturasExistentes.add(assinatura);
     novosLancamentos.push({ data, categoria, tipo, valor });
   }
 
   if (novosLancamentos.length > 0) {
-    const negocio = getNegocioAtivo();
     negocio.lancamentos.push(...novosLancamentos);
+    salvarEstado();
   }
 
-  return { adicionados: novosLancamentos.length, ignorados, erro: null };
+  return { adicionados: novosLancamentos.length, ignorados, duplicados, erro: null };
 }
 
 function baixarArquivo(nomeArquivo, conteudo, mimeType = "text/plain;charset=utf-8") {
@@ -278,6 +346,7 @@ document.getElementById("ir-para-simulador").addEventListener("click", () => {
 
 document.getElementById("seletor-negocio").addEventListener("change", (e) => {
   negocioAtivoId = e.target.value;
+  salvarEstado();
   renderSeletorNegocios();
   renderTabela();
   processar(ultimoModoFallback);
@@ -292,13 +361,14 @@ document.getElementById("form-novo-negocio").addEventListener("submit", (event) 
   const id = `${nome.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
   negocios.push({ id, nome, periodo, lancamentos: [] });
   negocioAtivoId = id;
+  salvarEstado();
 
   renderSeletorNegocios();
   renderTabela();
   processar(ultimoModoFallback);
   event.target.reset();
   document.getElementById("status-csv").textContent =
-    `Negócio "${nome}" criado. Adicione lançamentos ou importe um .csv para gerar o relatório.`;
+    `Negócio "${nome}" criado e salvo. Adicione lançamentos ou importe um .csv para gerar o relatório.`;
 });
 
 document.getElementById("input-csv").addEventListener("change", (event) => {
@@ -316,9 +386,14 @@ document.getElementById("input-csv").addEventListener("change", (event) => {
 
     renderTabela();
     processar(ultimoModoFallback);
+
+    const avisos = [];
+    if (resultado.duplicados > 0) avisos.push(`${resultado.duplicados} duplicado(s) ignorado(s)`);
+    if (resultado.ignorados > 0) avisos.push(`${resultado.ignorados} inválido(s) ignorado(s)`);
+
     statusEl.textContent =
-      `Importado "${file.name}": ${resultado.adicionados} lançamento(s) adicionado(s)` +
-      (resultado.ignorados > 0 ? `, ${resultado.ignorados} linha(s) inválida(s) ignorada(s).` : ".");
+      `Importado "${file.name}": ${resultado.adicionados} novo(s) lançamento(s)` +
+      (avisos.length > 0 ? ` (${avisos.join(", ")}).` : ".");
     event.target.value = "";
   };
   reader.readAsText(file, "UTF-8");
@@ -332,6 +407,31 @@ document.getElementById("btn-csv-exemplo").addEventListener("click", () => {
     "11/12/2026,Simples Nacional,IMPOSTO,520.00"
   ].join("\n");
   baixarArquivo("modelo-lancamentos-datapulse.csv", exemploCsv, "text/csv;charset=utf-8");
+});
+
+document.getElementById("btn-limpar-lancamentos").addEventListener("click", () => {
+  const negocio = getNegocioAtivo();
+  negocio.lancamentos = [];
+  salvarEstado();
+  renderTabela();
+  processar(ultimoModoFallback);
+  document.getElementById("status-csv").textContent =
+    `Lançamentos de "${negocio.nome}" limpos.`;
+});
+
+document.getElementById("btn-resetar-exemplos").addEventListener("click", () => {
+  negocios = clonarNegociosIniciais();
+  negocioAtivoId = negocios[0].id;
+  filtroAtual = "TODOS";
+  document.querySelectorAll(".filtro-btn").forEach((b) => {
+    b.classList.toggle("ativo", b.dataset.filtro === "TODOS");
+  });
+  salvarEstado();
+  renderSeletorNegocios();
+  renderTabela();
+  processar(false);
+  document.getElementById("status-csv").textContent =
+    "Dados de exemplo restaurados para o estado inicial.";
 });
 
 document.getElementById("btn-baixar-relatorio").addEventListener("click", () => {
@@ -389,6 +489,7 @@ document.getElementById("form-lancamento").addEventListener("submit", (event) =>
 
   const negocio = getNegocioAtivo();
   negocio.lancamentos.push({ data, categoria, tipo, valor });
+  salvarEstado();
   renderTabela();
   processar(ultimoModoFallback);
   event.target.reset();

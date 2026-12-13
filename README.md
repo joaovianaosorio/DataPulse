@@ -1,9 +1,15 @@
 # DataPulse
 
-Projeto de extensão em Análise e Desenvolvimento de Sistemas (IFSP) voltado à transformação de planilhas de pequenos negócios em indicadores financeiros confiáveis e resumos com apoio de IA e fallback determinístico.
+Projeto de extensão em Análise e Desenvolvimento de Sistemas (IFSP) voltado à consolidação de lançamentos financeiros de pequenos negócios em indicadores claros, auditáveis e seguros.
 
-## Arquitetura e Decisões Técnicas
-- **Modelagem POO e Polimorfismo (`src/models.py`)**: classes `Lancamento`, `LancamentoImposto` e `Planilha` com normalização de datas e valores, validação de colunas obrigatórias, indexação por negócio e cálculo determinístico de métricas (evitando cálculos via LLM).
-- **Persistência Transacional (`src/repository.py` e `database/schema.sql`)**: tabelas normalizadas (`negocios`, `lotes_importacao`, `lancamentos`, `resumos_ia`), chaves estrangeiras, índice composto `(negocio_id, data_lancamento)` e controle transacional (`commit`/`rollback`).
-- **Serviço de IA com Guardrails (`src/ai_service.py`)**: integração REST com *timeout*, *retry*, validação de consistência numérica, log de divergências e *fallback* determinístico com transparência ao usuário.
-- **Orquestração e Testes (`src/app.py` e `tests/test_scenarios.py`)**: fluxo ponta a ponta e cenários de validação, erro de schema e prevenção de divergência numérica.
+## Principais funcionalidades
+- **Cálculo determinístico:** consolida `RECEITA`, `DESPESA` e `IMPOSTO` e calcula o `resultado_liquido` de forma previsível.
+- **Resumo seguro com fallback determinístico:** valida os valores apresentados no resumo e, em caso de divergência numérica da IA, bloqueia o texto incorreto e exibe o resumo oficial consolidado.
+- **Gestão de negócios e importação `.csv`:** permite alternar ou criar negócios, importar lançamentos via arquivo `.csv` com validação e prevenção de duplicidades, filtrar por tipo, inspecionar o payload JSON e baixar o relatório consolidado em `.txt`.
+
+## Estrutura do projeto
+- `database/schema.sql`: estrutura relacional e índices.
+- `src/`: modelos, repositório, serviço de IA/validação e fluxo principal em Python.
+- `php/resumo_api.php`: endpoint REST em PHP para consumo via JSON.
+- `tests/test_scenarios.py`: cenários de validação e fallback.
+- `web/`: interface web (`index.html`, `styles.css` e `script.js`).
