@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataPulse — Painel de Indicadores</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>DataPulse</h1>
+    <p class="subtitulo">
+      Consolidação de planilhas em indicadores financeiros com validação e fallback seguro.
+    </p>
+
+    <div class="acoes">
+      <button type="button" id="btn-padrao">Calcular Resumo Padrão</button>
+      <button type="button" id="btn-fallback" class="secundario">
+        Simular Divergência da IA (Fallback)
+      </button>
+    </div>
+
+    <section class="grid-cards" aria-label="Indicadores financeiros">
+      <article class="card">
+        <span>Receitas</span>
+        <strong id="kpi-receitas">R$ 0,00</strong>
+      </article>
+      <article class="card">
+        <span>Despesas</span>
+        <strong id="kpi-despesas">R$ 0,00</strong>
+      </article>
+      <article class="card">
+        <span>Impostos</span>
+        <strong id="kpi-impostos">R$ 0,00</strong>
+      </article>
+      <article class="card">
+        <span>Resultado Líquido</span>
+        <strong id="kpi-lucro">R$ 0,00</strong>
+      </article>
+    </section>
+
+    <section class="box-resumo" aria-label="Resumo consolidado">
+      <div id="origem-badge" class="badge">AGUARDANDO CÁLCULO</div>
+      <p id="texto-resumo">
+        Clique em um dos botões acima para ver o DataPulse em ação.
+      </p>
+    </section>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Data</th>
+          <th>Categoria</th>
+          <th>Tipo</th>
+          <th>Valor</th>
+        </tr>
+      </thead>
+      <tbody id="tabela-lancamentos"></tbody>
+    </table>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
