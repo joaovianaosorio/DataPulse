@@ -3,147 +3,252 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DataPulse — Inteligência & Indicadores para Pequenos Negócios</title>
+  <title>DataPulse — Inteligência Financeira &amp; Resumo Seguro</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M5.5 15H9.5L11.5 9.5L15 18.5L17.5 13H22.5' stroke='%23f8fafc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+  />
   <link rel="stylesheet" href="style.css" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%230ea5e9'/%3E%3Cpath d='M5.5 15H9.5L11.5 9.5L15 18.5L17.5 13H22.5' stroke='%23f8fafc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <div class="logo-mark" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
-            <rect width="28" height="28" rx="8" fill="url(#dpGrad)" />
-            <path
-              d="M5.5 15H9.5L11.5 9.5L15 18.5L17.5 13H22.5"
-              stroke="#F8FAFC"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-            <defs>
-              <linearGradient id="dpGrad" x1="0" y1="0" x2="28" y2="28">
-                <stop stop-color="#0EA5E9" />
-                <stop offset="1" stop-color="#2563EB" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
+        <svg width="30" height="30" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect width="28" height="28" rx="8" fill="url(#dpGrad)" />
+          <path
+            d="M5.5 15H9.5L11.5 9.5L15 18.5L17.5 13H22.5"
+            stroke="#F8FAFC"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <defs>
+            <linearGradient id="dpGrad" x1="0" y1="0" x2="28" y2="28">
+              <stop stop-color="#0EA5E9" />
+              <stop offset="1" stop-color="#2563EB" />
+            </linearGradient>
+          </defs>
+        </svg>
         <div>
           <span class="brand-name">DataPulse</span>
           <span class="brand-tag">PS Engineering Case • IFSP</span>
         </div>
       </div>
 
+      <nav class="nav-tabs" aria-label="Seções do DataPulse">
+        <button type="button" class="tab-btn" data-aba="intro">1. O que é &amp; Arquitetura</button>
+        <button type="button" class="tab-btn ativo" data-aba="dashboard">2. Dashboard &amp; Simulador</button>
+        <button type="button" class="tab-btn" data-aba="qualidade">3. Validação &amp; Testes</button>
+      </nav>
+
       <div class="context-pill">
         <span>Negócio:</span>
         <strong>Clínica Vida &amp; Saúde</strong>
-        <span class="dot">•</span>
+        <span>•</span>
         <span>Nov/2026</span>
       </div>
     </header>
 
     <main class="container">
-      <section class="hero">
-        <div>
-          <h1>Painel de Indicadores &amp; Resumo Seguro</h1>
-          <p class="subtitulo">
-            Consolida lançamentos de planilhas com cálculo determinístico, validação de integridade e fallback automático em caso de divergência da IA.
-          </p>
-        </div>
-        <div class="acoes">
-          <button type="button" id="btn-padrao" class="btn-primary">
-            Calcular Resumo Padrão
-          </button>
-          <button type="button" id="btn-fallback" class="btn-secondary">
-            Simular Divergência da IA (Fallback)
-          </button>
-        </div>
-      </section>
-
-      <section class="grid-cards" aria-label="Indicadores financeiros">
-        <article class="card kpi-receita">
-          <div class="card-head">
-            <span>Receitas</span>
-            <small>Entradas</small>
-          </div>
-          <strong id="kpi-receitas">R$ 0,00</strong>
-        </article>
-
-        <article class="card kpi-despesa">
-          <div class="card-head">
-            <span>Despesas</span>
-            <small>Operacional</small>
-          </div>
-          <strong id="kpi-despesas">R$ 0,00</strong>
-        </article>
-
-        <article class="card kpi-imposto">
-          <div class="card-head">
-            <span>Impostos</span>
-            <small>Tributos</small>
-          </div>
-          <strong id="kpi-impostos">R$ 0,00</strong>
-        </article>
-
-        <article class="card kpi-lucro">
-          <div class="card-head">
-            <span>Resultado Líquido</span>
-            <small>Receita − Custos</small>
-          </div>
-          <strong id="kpi-lucro">R$ 0,00</strong>
-        </article>
-      </section>
-
-      <section class="box-resumo" id="box-resumo" aria-label="Resumo consolidado">
-        <div class="resumo-topo">
-          <span id="origem-badge" class="badge">AGUARDANDO CÁLCULO</span>
-          <span id="meta-validacao" class="meta-info">Validação numérica ativa</span>
-        </div>
-        <p id="texto-resumo">
-          Clique em <strong>Calcular Resumo Padrão</strong> ou <strong>Simular Divergência da IA (Fallback)</strong> para visualizar o comportamento do sistema.
-        </p>
-      </section>
-
-      <section class="painel-lancamentos">
-        <div class="painel-header">
+      <!-- ABA 1: INTRODUÇÃO & ARQUITETURA -->
+      <section id="aba-intro" class="view-section">
+        <div class="hero">
           <div>
-            <h2>Lançamentos Consolidados</h2>
-            <small id="contador-linhas">0 registros carregados</small>
+            <h1>O que é o DataPulse?</h1>
+            <p class="subtitulo">
+              Solução criada para transformar planilhas financeiras de pequenos negócios em indicadores claros, auditáveis e seguros — combinando cálculo determinístico, persistência estruturada e IA com proteção contra divergência numérica.
+            </p>
           </div>
+          <button type="button" class="btn-primary" id="ir-para-simulador">
+            Testar Simulador Agora →
+          </button>
+        </div>
 
-          <div class="filtros" role="group" aria-label="Filtrar por tipo">
-            <button type="button" class="filtro-btn ativo" data-filtro="TODOS">Todos</button>
-            <button type="button" class="filtro-btn" data-filtro="RECEITA">Receitas</button>
-            <button type="button" class="filtro-btn" data-filtro="DESPESA">Despesas</button>
-            <button type="button" class="filtro-btn" data-filtro="IMPOSTO">Impostos</button>
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Problema real resolvido</h3>
+            <p>
+              Pequenos negócios costumam controlar entradas, despesas e impostos em planilhas dispersas. Quando se usa IA apenas para "ler" números e escrever um resumo, existe o risco de o modelo errar ou arredondar valores fora da realidade.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h3>Estratégia de Resumo Seguro</h3>
+            <p>
+              As métricas oficiais são calculadas primeiro de forma determinística. Se a resposta da IA apresentar divergência numérica, o sistema bloqueia o texto incorreto e ativa automaticamente o <strong>fallback determinístico</strong>.
+            </p>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Organização modular do repositório</h3>
+            <ul>
+              <li><strong>database/schema.sql:</strong> modelagem relacional e índices para consultas rápidas.</li>
+              <li><strong>src/:</strong> modelos, repositório, serviço de IA/validação e orquestração em Python.</li>
+              <li><strong>php/resumo_api.php:</strong> endpoint REST/JSON para integração externa de indicadores.</li>
+              <li><strong>tests/test_scenarios.py:</strong> validação de colunas, erros e acionamento de fallback.</li>
+              <li><strong>web/:</strong> painel interativo para visualização, simulação e inspeção de dados.</li>
+            </ul>
+          </article>
+
+          <article class="info-card">
+            <h3>Por que isso importa em PS Engineering?</h3>
+            <ul>
+              <li>Foco em confiabilidade, tratamento de erro e previsibilidade operacional.</li>
+              <li>Separação clara de responsabilidades entre dados, regra de negócio e integração.</li>
+              <li>Facilidade para diagnosticar falhas e manter o serviço útil mesmo com instabilidade externa.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ABA 2: DASHBOARD & SIMULADOR -->
+      <section id="aba-dashboard" class="view-section ativa">
+        <div class="hero">
+          <div>
+            <h1>Painel de Indicadores &amp; Resumo Seguro</h1>
+            <p class="subtitulo">
+              Adicione lançamentos, filtre por categoria de movimentação e teste o comportamento padrão versus o modo de fallback determinístico.
+            </p>
+          </div>
+          <div class="acoes">
+            <button type="button" id="btn-padrao" class="btn-primary">
+              Calcular Resumo Padrão
+            </button>
+            <button type="button" id="btn-fallback" class="btn-secondary">
+              Simular Divergência da IA (Fallback)
+            </button>
           </div>
         </div>
 
-        <form id="form-lancamento" class="form-novo">
-          <input type="text" id="campo-data" placeholder="Data (ex: 20/11/2026)" required />
-          <input type="text" id="campo-categoria" placeholder="Categoria (ex: Exames)" required />
-          <select id="campo-tipo">
-            <option value="RECEITA">RECEITA</option>
-            <option value="DESPESA">DESPESA</option>
-            <option value="IMPOSTO">IMPOSTO</option>
-          </select>
-          <input type="number" step="0.01" min="0.01" id="campo-valor" placeholder="Valor (R$)" required />
-          <button type="submit" class="btn-add">+ Adicionar</button>
-        </form>
+        <section class="grid-cards" aria-label="Indicadores financeiros">
+          <article class="card kpi-receita">
+            <div class="card-head">
+              <span>Receitas</span>
+              <small>Entradas</small>
+            </div>
+            <strong id="kpi-receitas">R$ 0,00</strong>
+          </article>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Categoria</th>
-                <th>Tipo</th>
-                <th class="col-valor">Valor</th>
-              </tr>
-            </thead>
-            <tbody id="tabela-lancamentos"></tbody>
-          </table>
+          <article class="card kpi-despesa">
+            <div class="card-head">
+              <span>Despesas</span>
+              <small>Operacional</small>
+            </div>
+            <strong id="kpi-despesas">R$ 0,00</strong>
+          </article>
+
+          <article class="card kpi-imposto">
+            <div class="card-head">
+              <span>Impostos</span>
+              <small>Tributos</small>
+            </div>
+            <strong id="kpi-impostos">R$ 0,00</strong>
+          </article>
+
+          <article class="card kpi-lucro">
+            <div class="card-head">
+              <span>Resultado Líquido</span>
+              <small>Receita − Custos</small>
+            </div>
+            <strong id="kpi-lucro">R$ 0,00</strong>
+          </article>
+        </section>
+
+        <section class="box-resumo" id="box-resumo" aria-label="Resumo consolidado">
+          <div class="resumo-topo">
+            <span id="origem-badge" class="badge">RESUMO_VALIDADO</span>
+            <span id="meta-validacao" class="meta-info">Métricas calculadas • Resumo conferido</span>
+          </div>
+          <p id="texto-resumo"></p>
+        </section>
+
+        <section class="painel-lancamentos">
+          <div class="painel-header">
+            <div>
+              <h2>Lançamentos Consolidados</h2>
+              <small id="contador-linhas">0 registros carregados</small>
+            </div>
+
+            <div class="filtros" role="group" aria-label="Filtrar por tipo">
+              <button type="button" class="filtro-btn ativo" data-filtro="TODOS">Todos</button>
+              <button type="button" class="filtro-btn" data-filtro="RECEITA">Receitas</button>
+              <button type="button" class="filtro-btn" data-filtro="DESPESA">Despesas</button>
+              <button type="button" class="filtro-btn" data-filtro="IMPOSTO">Impostos</button>
+            </div>
+          </div>
+
+          <form id="form-lancamento" class="form-novo">
+            <input type="text" id="campo-data" placeholder="Data (ex: 20/11/2026)" required />
+            <input type="text" id="campo-categoria" placeholder="Categoria (ex: Exames)" required />
+            <select id="campo-tipo">
+              <option value="RECEITA">RECEITA</option>
+              <option value="DESPESA">DESPESA</option>
+              <option value="IMPOSTO">IMPOSTO</option>
+            </select>
+            <input type="number" step="0.01" min="0.01" id="campo-valor" placeholder="Valor (R$)" required />
+            <button type="submit" class="btn-add">+ Adicionar</button>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Categoria</th>
+                  <th>Tipo</th>
+                  <th class="col-valor">Valor</th>
+                </tr>
+              </thead>
+              <tbody id="tabela-lancamentos"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="info-card">
+          <h3>Payload JSON pronto para integração (ex.: <code>php/resumo_api.php</code>)</h3>
+          <pre id="json-preview">{}</pre>
+        </section>
+      </section>
+
+      <!-- ABA 3: VALIDAÇÃO & TESTES -->
+      <section id="aba-qualidade" class="view-section">
+        <div class="hero">
+          <div>
+            <h1>Validação, Resiliência &amp; Cenários de Teste</h1>
+            <p class="subtitulo">
+              Garantias aplicadas antes de consolidar os dados ou exibir um resumo para o usuário.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <article class="info-card">
+            <h3>Cenário 1 — Estrutura da planilha</h3>
+            <p>Verifica se as colunas obrigatórias existem e rejeita entradas incompletas antes de processar o lote.</p>
+            <span class="cenario-status">COBERTO EM TESTS</span>
+          </article>
+
+          <article class="info-card">
+            <h3>Cenário 2 — Divergência numérica da IA</h3>
+            <p>Compara os valores citados no resumo com os totais consolidados; se houver divergência, aciona o fallback determinístico.</p>
+            <span class="cenario-status">COBERTO EM TESTS</span>
+          </article>
+
+          <article class="info-card">
+            <h3>Cenário 3 — Consistência &amp; persistência</h3>
+            <p>Evita gravações parciais em caso de falha e mantém os indicadores alinhados ao que foi validado.</p>
+            <span class="cenario-status">ARQUITETURA DEFINIDA</span>
+          </article>
+
+          <article class="info-card">
+            <h3>Cenário 4 — Contrato REST em PHP</h3>
+            <p>Valida método <code>POST</code>, corpo JSON válido e retorna cálculo líquido com status HTTP apropriado.</p>
+            <span class="cenario-status">ENDPOINT PRONTO</span>
+          </article>
         </div>
       </section>
     </main>

@@ -26,7 +26,12 @@ function calcularTotais(lista) {
 
   const lucroLiquido = receitas - despesas - impostos;
 
-  return { receitas, despesas, impostos, lucroLiquido };
+  return {
+    receitas: Number(receitas.toFixed(2)),
+    despesas: Number(despesas.toFixed(2)),
+    impostos: Number(impostos.toFixed(2)),
+    lucroLiquido: Number(lucroLiquido.toFixed(2))
+  };
 }
 
 function atualizarCards(totais) {
@@ -34,6 +39,24 @@ function atualizarCards(totais) {
   document.getElementById("kpi-despesas").textContent = formatarMoeda(totais.despesas);
   document.getElementById("kpi-impostos").textContent = formatarMoeda(totais.impostos);
   document.getElementById("kpi-lucro").textContent = formatarMoeda(totais.lucroLiquido);
+}
+
+function atualizarJsonPreview(totais, modoFallback) {
+  const previewEl = document.getElementById("json-preview");
+  if (!previewEl) return;
+
+  const payload = {
+    negocio_nome: "Clínica Vida & Saúde",
+    periodo: "2026-11",
+    modo_resumo: modoFallback ? "FALLBACK_DETERMINISTICO" : "RESUMO_VALIDADO",
+    total_receitas: totais.receitas,
+    total_despesas: totais.despesas,
+    total_impostos: totais.impostos,
+    lucro_liquido: totais.lucroLiquido,
+    total_lancamentos: lancamentos.length
+  };
+
+  previewEl.textContent = JSON.stringify(payload, null, 2);
 }
 
 function renderTabela() {
@@ -75,6 +98,7 @@ function processar(simularDivergenciaIA) {
   ultimoModoFallback = simularDivergenciaIA;
   const totais = calcularTotais(lancamentos);
   atualizarCards(totais);
+  atualizarJsonPreview(totais, simularDivergenciaIA);
 
   const box = document.getElementById("box-resumo");
   const badge = document.getElementById("origem-badge");
@@ -85,9 +109,9 @@ function processar(simularDivergenciaIA) {
     box.classList.add("modo-fallback");
     badge.textContent = "FALLBACK_DETERMINISTICO";
     badge.className = "badge fallback";
-    meta.textContent = "Divergência detectada • Log registrado • Fallback ativo";
+    meta.textContent = "Divergência detectada • Resposta da IA bloqueada • Fallback ativo";
     resumoEl.textContent =
-      "A resposta da IA apresentou número divergente dos indicadores calculados e foi bloqueada antes de ir para a tela. " +
+      "A resposta da IA apresentou divergência numérica em relação aos indicadores calculados e foi bloqueada antes de ir para a tela. " +
       `Exibindo resumo oficial consolidado: receitas de ${formatarMoeda(totais.receitas)}, ` +
       `despesas de ${formatarMoeda(totais.despesas)}, impostos de ${formatarMoeda(totais.impostos)} ` +
       `e resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`;
@@ -95,13 +119,31 @@ function processar(simularDivergenciaIA) {
     box.classList.remove("modo-fallback");
     badge.textContent = "RESUMO_VALIDADO";
     badge.className = "badge";
-    meta.textContent = "Métricas calculadas no back-end • Resumo conferido";
+    meta.textContent = "Cálculo determinístico conferido • Pronto para consumo";
     resumoEl.textContent =
       `No período analisado, a Clínica Vida & Saúde somou ${formatarMoeda(totais.receitas)} em receitas, ` +
       `${formatarMoeda(totais.despesas)} em despesas e ${formatarMoeda(totais.impostos)} em impostos, ` +
       `fechando com resultado líquido de ${formatarMoeda(totais.lucroLiquido)}.`;
   }
 }
+
+function trocarAba(nomeAba) {
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.classList.toggle("ativo", btn.dataset.aba === nomeAba);
+  });
+
+  document.querySelectorAll(".view-section").forEach((sec) => {
+    sec.classList.toggle("ativa", sec.id === `aba-${nomeAba}`);
+  });
+}
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => trocarAba(btn.dataset.aba));
+});
+
+document.getElementById("ir-para-simulador").addEventListener("click", () => {
+  trocarAba("dashboard");
+});
 
 document.getElementById("btn-padrao").addEventListener("click", () => processar(false));
 document.getElementById("btn-fallback").addEventListener("click", () => processar(true));
